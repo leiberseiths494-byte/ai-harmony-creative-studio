@@ -30,11 +30,11 @@ export class FileExportService {
       if (uris.length === 0) {
         throw new Error('未选择保存位置');
       }
-      const target = fileIo.openSync(uris[0], fileIo.OpenMode.READ_WRITE);
+      const target: fileIo.File = await fileIo.open(uris[0], fileIo.OpenMode.READ_WRITE);
       try {
-        fileIo.writeSync(target.fd, response.result as ArrayBuffer);
+        await fileIo.write(target.fd, response.result as ArrayBuffer);
       } finally {
-        fileIo.closeSync(target);
+        await fileIo.close(target);
       }
       return uris[0];
     } finally {

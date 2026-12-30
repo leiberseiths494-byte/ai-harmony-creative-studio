@@ -99,17 +99,17 @@ struct KnowledgePage {
         (lowerUri.includes('.xlsx') ? '.xlsx' : '.xls');
       const fileName: string = 'knowledge_' + Date.now().toString() + extension;
       const cachePath: string = context.cacheDir + '/' + fileName;
-      const source = fileIo.openSync(uri, fileIo.OpenMode.READ_ONLY);
+      const source: fileIo.File = await fileIo.open(uri, fileIo.OpenMode.READ_ONLY);
       try {
-        fileIo.copyFileSync(source.fd, cachePath);
+        await fileIo.copyFile(source.fd, cachePath);
       } finally {
-        fileIo.closeSync(source);
+        await fileIo.close(source);
       }
       try {
         await this.service.upload(cachePath, fileName);
       } finally {
         try {
-          fileIo.unlinkSync(cachePath);
+          await fileIo.unlink(cachePath);
         } catch (error) {
         }
       }
